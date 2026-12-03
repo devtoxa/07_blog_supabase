@@ -1,12 +1,16 @@
 
 import { Show, SignInButton, SignOutButton, UserButton } from '@clerk/nextjs'
+import { auth } from '@clerk/nextjs/server'
+import Image from 'next/image'
 import React from 'react'
-import { createPost } from '../actions/post'
+import { createPost, deletePost, updatePost } from '../actions/post'
 import { getPosts } from '../lib/supabase/posts'
+import { DeleteButton } from './delete-button'
 
 export const instant = false;
 export default async function BlogPage() {
   const posts = await getPosts()
+  const { userId } = await auth()
 
   return (
     <main className="mx-auto w-full max-w-3xl px-5 py-10">
@@ -85,7 +89,9 @@ export default async function BlogPage() {
           </div>
         ) : (
           <ul className="space-y-4">
-            {posts.map((post) => (
+            {posts.map((post) => {
+              const isOwner = !!userId && post.user_id === userId
+              return (
               <li
                 key={post.id}
                 className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md"
@@ -101,21 +107,63 @@ export default async function BlogPage() {
                   </header>
 
                   {post.image_url && (
-                    <img
-                      src={post.image_url}
-                      alt={post.title}
-                      loading="lazy"
-                      decoding="async"
-                      className="max-h-96 w-full rounded-xl border border-slate-100 object-cover"
-                    />
+                    <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-slate-100 bg-slate-100">
+                      <Image
+                        src={post.image_url}
+                        alt={post.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 768px"
+                        className="object-cover"
+                      />
+                    </div>
                   )}
 
                   <p className="whitespace-pre-wrap text-sm leading-6 text-slate-700">
                     {post.content}
                   </p>
+
+                  {/* 작성자 본인에게만 수정/삭제 노출 (실제 권한은 RLS가 강제) */}
+                  {isOwner && (
+                    <div className="flex items-center gap-2 border-t border-slate-100 pt-3">
+                      <details className="group">
+                        <summary className="cursor-pointer list-none rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50">
+                          수정
+                        </summary>
+                        <form action={updatePost} className="mt-3 space-y-2">
+                          <input type="hidden" name="id" value={post.id} />
+                          <input
+                            type="text"
+                            name="title"
+                            defaultValue={post.title}
+                            required
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                          />
+                          <textarea
+                            name="content"
+                            defaultValue={post.content}
+                            rows={4}
+                            required
+                            className="w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                          />
+                          <button
+                            type="submit"
+                            className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-700"
+                          >
+                            저장
+                          </button>
+                        </form>
+                      </details>
+
+                      <form action={deletePost}>
+                        <input type="hidden" name="id" value={post.id} />
+                        <DeleteButton />
+                      </form>
+                    </div>
+                  )}
                 </article>
               </li>
-            ))}
+              )
+            })}
           </ul>
         )}
       </section>
