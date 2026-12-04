@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>thumbnail</title>
+<!--
+  블로그 카드(썸네일) 1080x1080 다크 테마 디자인 소스.
+  브라우저에서 열고 1080x1080 영역을 캡처하면 docs/thumbnail/thumbnail.png 가 된다.
+  (이전 버전: make-thumbnail.ps1 → texts.json 파이프라인)
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0 }
+  html, body { background: #070c15; overflow: hidden }
+  body { font-family: "Malgun Gothic", "Segoe UI", sans-serif; transform-origin: top left; color: #e6edf7 }
+  #stage {
+    position: relative; width: 1080px; height: 1080px; overflow: hidden;
+    background:
+      radial-gradient(780px 560px at 98% -4%, #14294a 0%, rgba(10,16,28,0) 64%),
+      radial-gradient(700px 520px at -4% 104%, #101f36 0%, rgba(7,12,21,0) 60%),
+      linear-gradient(160deg, #0d1526 0%, #080d18 58%, #060a12 100%);
+  }
+  .grid { position: absolute; inset: 0; opacity: .55;
+    background-image: linear-gradient(rgba(125,211,252,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(125,211,252,.07) 1px, transparent 1px);
+    background-size: 60px 60px;
+    -webkit-mask-image: radial-gradient(720px 700px at 72% 26%, #000 0%, transparent 80%) }
+  .bar { position: absolute; left: 84px; top: 84px; width: 88px; height: 12px; background: #fb923c; border-radius: 2px; box-shadow: 0 0 22px rgba(251,146,60,.45) }
+  .kicker { position: absolute; left: 84px; top: 122px; font-size: 19px; font-weight: 800; letter-spacing: .24em; color: #7dd3fc }
+  .stack { position: absolute; left: 84px; top: 268px; right: 84px; font-size: 34px; font-weight: 800; letter-spacing: .1em; color: #93a9c6 }
+  h1 { position: absolute; left: 80px; top: 352px; font-size: 146px; line-height: 1.04; letter-spacing: -.045em; font-weight: 800; color: #f8fafc }
+  .accent { position: absolute; left: 84px; top: 542px; display: flex; align-items: center; gap: 18px; font-size: 58px; font-weight: 800; letter-spacing: -.02em; color: #fb923c }
+  .accent i { display: block; width: 58px; height: 6px; background: #fb923c; border-radius: 3px; margin-top: 8px }
+  .items { position: absolute; left: 84px; top: 668px; display: grid; gap: 18px }
+  .item { display: flex; align-items: center; gap: 16px; font-size: 26px; font-weight: 700; color: #c9d7ea }
+  .item code { font-family: Consolas, monospace; font-size: 22px; font-weight: 700; color: #7dd3fc; background: rgba(56,189,248,.1); border: 1px solid rgba(56,189,248,.28); border-radius: 8px; padding: 4px 12px }
+  .item span { color: #8ba1bf; font-weight: 600; font-size: 22px }
+  .check { width: 30px; height: 30px; border-radius: 9px; background: #38bdf8; color: #06121f; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 900; flex: none }
+  .rule { position: absolute; left: 84px; right: 84px; bottom: 150px; height: 2px; background: linear-gradient(90deg, rgba(148,163,184,.45), rgba(148,163,184,.08)) }
+  .foot { position: absolute; left: 84px; bottom: 96px; font-size: 20px; font-weight: 600; color: #6b7d96; letter-spacing: .02em }
+  .pills { position: absolute; right: 84px; bottom: 92px; display: flex; gap: 10px }
+  .pill { border: 1.5px solid rgba(148,163,184,.35); border-radius: 999px; padding: 8px 18px; font-size: 18px; font-weight: 700; color: #cbd5e1; background: rgba(15,23,42,.55) }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="grid"></div>
+  <div class="bar"></div>
+  <div class="kicker">DEV LOG · POSTS / STORAGE / AUTH</div>
+
+  <div class="stack">NEXT.JS 16 + CLERK + SUPABASE</div>
+  <h1>블로그 만들기</h1>
+  <div class="accent"><i></i>RLS 권한 설정 기록</div>
+
+  <div class="items">
+    <div class="item"><div class="check">✓</div><code>posts</code><span>본인 글만 수정·삭제 (RLS)</span></div>
+    <div class="item"><div class="check">✓</div><code>storage.objects</code><span>내 폴더만 업로드·삭제</span></div>
+    <div class="item"><div class="check">✓</div><code>auth.jwt()</code><span>Clerk sub + role claim</span></div>
+  </div>
+
+  <div class="rule"></div>
+  <div class="foot">2026. 12 · dev log</div>
+  <div class="pills">
+    <div class="pill">Next.js 16</div><div class="pill">Clerk</div><div class="pill">Supabase</div>
+  </div>
+</div>
+<script>
+function fit() {
+  const stage = document.getElementById('stage')
+  const w = stage.offsetWidth, h = stage.offsetHeight
+  let k = Math.min(window.innerWidth / w, window.innerHeight / h)
+  if (k > 1) k = 1
+  document.body.style.transform = 'scale(' + k + ')'
+  document.body.style.width = w + 'px'
+  document.body.style.height = h + 'px'
+}
+fit()
+window.addEventListener('resize', fit)
+</script>
+</body>
+</html>
