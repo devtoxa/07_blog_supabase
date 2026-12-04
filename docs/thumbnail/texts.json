@@ -1,0 +1,7 @@
+{
+  "kicker": "NEXT.JS 16 · CLERK · SUPABASE",
+  "title": ["블로그 게시판", "만들기"],
+  "subtitle": "RLS 권한 삽질 기록",
+  "footer": "2026. 12 · dev log",
+  "pills": ["Next.js 16", "Clerk", "Supabase"]
+}
